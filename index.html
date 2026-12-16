@@ -9,6 +9,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("dash-tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=31">
+<style>
+  .ov-painel{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .ov-box{background:var(--surface-2,rgba(127,127,127,.07));border:1px solid var(--line,rgba(127,127,127,.16));border-radius:14px;padding:14px 16px}
+  .ov-box h3{margin:0 0 8px;font-size:.92rem;font-weight:700;display:flex;align-items:center;gap:6px}
+  .ov-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .ov-list li{font-size:.84rem;line-height:1.4;padding:8px 10px;border-radius:10px;background:var(--surface,rgba(255,255,255,.04));border-left:3px solid var(--accent,#3b82f6)}
+  .ov-list li.ok{border-left-color:var(--good,#10b981)}
+  .ov-list li.warn{border-left-color:var(--warn,#f59e0b)}
+  .ov-list li.bad{border-left-color:var(--bad,#ef4444)}
+  .ov-tl{display:grid;gap:8px}
+  .ov-tl-i{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.84rem;padding:8px 10px;border-radius:10px;background:var(--surface,rgba(255,255,255,.04))}
+  .ov-tl-i b{display:block;font-size:.86rem}
+  .ov-tl-i span{font-size:.78rem;opacity:.8}
+  .ov-fut-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+  .ov-fut-c{padding:8px 10px;border-radius:10px;background:var(--surface,rgba(255,255,255,.04));text-align:center}
+  .ov-fut-c .m{font-size:.76rem;opacity:.75;display:block}
+  .ov-fut-c .v{font-size:.95rem;font-weight:700;display:block;margin:2px 0}
+  .ov-fut-c .s{font-size:.74rem;opacity:.8}
+</style>
 </head>
 <body class="travado">
 <div class="bg-fx" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -62,6 +81,7 @@
   <!-- ============ VISÃO GERAL (só o consolidado) ============ -->
   <div class="tab" id="tab-geral">
     <section class="card sit" id="sit"></section>
+    <section class="card" id="ovPainel"></section>
     <section class="card fd ov-c" id="fluxoDia" data-fonte="dividas|cardContas">
       <div class="row-between"><h2>📅 Fluxo diário do mês</h2><span class="muted small">quando cai cada entrada, quando vence cada conta e como fica o saldo</span></div>
       <div class="fd-info" id="fdInfo"></div>
