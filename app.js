@@ -881,7 +881,7 @@
           if (neg.length) { const pior = neg.reduce((a, x) => (x.saldo < a.saldo ? x : a)); return `⚠️ Faltam ${R0(-pior.saldo)} para pagar tudo em dia (${pad(neg[0].d)}/${k.slice(5)} a ${pad(neg[neg.length - 1].d)}/${k.slice(5)})`; }
           return "✅ Dá para pagar todas as contas em dia"; })()}</h2>
         <p class="muted small">Hoje ${fmtD(h)} (${DIAS[h.getDay()]}) · salário de ${MESESL[+k.slice(5) - 1]} ${dataSalario(k) ? (h >= dataSalario(k) ? "caiu em " : "cai em ") + fmtD(dataSalario(k)) + " (" + DIAS[dataSalario(k).getDay()] + ")" : ""}</p>${checksMes(k, sobra)}</div>
-        <div class="sit-res ${ok ? "pos" : "neg"}"><div class="l">${ok ? "Sobra no mês" : "Falta no mês"}</div><div class="v">${R(Math.abs(sobra))}</div><div class="s">entradas − contas do mês</div>${marcosSaldo(k)}</div></div>
+        <div class="sit-res ${ok ? "pos" : "neg"}"><div class="l">${ok ? "Sobra real no mês" : "Falta no mês"}</div><div class="v">${R(Math.abs(sobra))}</div><div class="s">${r.d13 ? `inclui ${R(r.d13)} do 13º · ` : ""}entradas − contas do mês</div>${marcosSaldo(k)}</div></div>
       <div class="sit-g">
         <div class="blk blk-in"><div class="blk-t">💰 Entradas do mês</div><div class="blk-v">${R(entradas)}</div>
           <ul class="blk-l"><li><span>Salário líquido</span><b>${R(r.sal)}</b></li><li><span>Outros rendimentos</span><b>${R(outros)}</b></li><li><span>A receber de terceiros</span><b>${R(recTot)}</b></li></ul>
@@ -894,16 +894,17 @@
         <div class="blk blk-rec"><div class="blk-t">🤝 Terceiros</div><div class="blk-v">${R(recPend)}</div>
           <ul class="blk-l"><li><span>Devem no mês</span><b>${R(recTot)}</b></li><li><span>Já recebi</span><b class="pos">${R(recPago)}</b></li><li><span>Falta receber</span><b class="${recPend > 0.005 ? "neg" : ""}">${R(recPend)}</b></li>${ppL.length ? `<li><span><a class="pp-link" data-pp="${k}">Fatura PicPay ▾</a> (Daniel, fora das contas)</span><b class="${ppV - ppPago > 0.015 ? "neg" : "pos"}">${ppV - ppPago > 0.015 ? "falta " + R(ppV - ppPago) : "paga"}</b></li>` : ""}</ul>
           <div class="pbar alt"><span style="width:${recTot ? (recPago / recTot) * 100 : 0}%"></span></div><div class="blk-n">${Object.entries(devidoPessoa(k)).map(([p, v]) => esc(p) + " " + R0(v)).join(" · ") || "ninguém deve neste mês"}</div></div>
-        <div class="blk blk-gasto"><div class="blk-t">💵 Posso gastar agora</div><div class="blk-v ${da.agora <= 0.005 ? "neg" : ""}">${R(da.agora)}</div>
-          <ul class="blk-l">${da.conta ? `<li><span>🏦 Na conta</span><b>${R(da.conta.saldo)}</b></li><li><span>− Falta pagar${da.conta.itens.length ? " (" + da.conta.itens.map((c) => esc(c.nome)).join(", ") + ")" : ""}</span><b class="${da.conta.pend > 0.005 ? "neg" : ""}">${R(da.conta.pend)}</b></li>${da.conta.plano - da.conta.livre > 0.005 ? `<li><span>📊 Limite do plano</span><b>${R(da.conta.plano)}</b></li>` : ""}` : ""}${da.futuro ? `<li><span>⏳ ${fmtD(da.futuro.data)} (${DIAS[da.futuro.data.getDay()]})</span><b>+ ${R(da.futuro.valor)}</b></li>` : ""}
-            ${da.dm.ex.valor && !da.dm.ex.caiu ? `<li><span>⏳ 13º livre em ${da.dm.ex.data ? fmtD(da.dm.ex.data) : "breve"}</span><b>+ ${R(da.dm.ex.valor)}</b></li>` : ""}
+        <div class="blk blk-gasto"><div class="blk-t">💵 Dinheiro disponível agora</div><div class="blk-v ${da.agora <= 0.005 ? "neg" : ""}">${R(da.agora)}</div>
+          <ul class="blk-l">${da.conta ? `<li><span>🏦 Livre na conta (pós-contas)</span><b>${R(da.conta.livre)}</b></li><li><span>📊 Teto livre do plano</span><b>${R(da.conta.plano)}</b></li><li><span>− Falta pagar${da.conta.itens.length ? " (" + da.conta.itens.map((c) => esc(c.nome)).join(", ") + ")" : ""}</span><b class="${da.conta.pend > 0.005 ? "neg" : ""}">${R(da.conta.pend)}</b></li>` : `<li><span>📊 Teto livre do plano</span><b>${R(da.agora)}</b></li>`}${da.futuro ? `<li><span>⏳ ${fmtD(da.futuro.data)} (${DIAS[da.futuro.data.getDay()]})</span><b>+ ${R(da.futuro.valor)}</b></li>` : ""}
+            ${da.dm.ex.valor ? `<li><span>${da.dm.ex.caiu ? "🎁 13º livre incluído" : "⏳ 13º livre em " + (da.dm.ex.data ? fmtD(da.dm.ex.data) : "breve")}</span><b>${da.dm.ex.caiu ? R(da.dm.ex.valor) : "+ " + R(da.dm.ex.valor)}</b></li>` : ""}
             <li><span>💳 Cartão (só parcelado)</span><b>${R(cartao)}</b></li></ul>
-          ${da.conta && DATA.reservaInformada > 0.005 ? `<div class="blk-n">🛟 Reserva de emergência: ${R(DATA.reservaInformada)} (CDB), fora desta conta. Só para emergência.</div>` : ""}<div class="blk-n">no débito/Pix · conta só o que já caiu na conta${sdl && Math.abs(sdl.d) > 0.005 ? ` · <span class="sim-t">🧪 com simulação: ${R(Math.max(0, (da.futuro ? da.futuro.valor : da.agora) + sdl.d))}</span>` : ""}</div></div>
+          ${da.conta && DATA.reservaInformada > 0.005 ? `<div class="blk-n">🛟 Reserva de emergência: ${R(DATA.reservaInformada)} (CDB), fora desta conta. Só para emergência.</div>` : ""}<div class="blk-n">disponível no débito/Pix (menor entre caixa livre e teto do plano)${sdl && Math.abs(sdl.d) > 0.005 ? ` · <span class="sim-t">🧪 com simulação: ${R(Math.max(0, (da.futuro ? da.futuro.valor : da.agora) + sdl.d))}</span>` : ""}</div></div>
       </div>
       <div class="sit-cmp"><div class="cmp-r"><span>Entradas</span><div class="cmp-b"><span style="width:${(entradas / maxT) * 100}%"></span></div><b>${R0(entradas)}</b></div>
         <div class="cmp-r out"><span>Contas</span><div class="cmp-b"><span style="width:${(saidas / maxT) * 100}%"></span></div><b>${R0(saidas)}</b></div></div>
       <div class="tl">${ev.map((e) => `<div class="tl-i ${e.caiu ? "ok" : ""}"><i></i><div><b>${e.d ? pad(e.d.getDate()) + "/" + pad(e.d.getMonth() + 1) : "—"}</b> ${esc(e.n)}</div><span>${e.caiu ? "✓ caiu" : quando(e.d)} · ${R0(e.v)}</span></div>`).join("")}</div>`;
 
+    renderOvPainel(k, { sobra, entradas, saidas, r, da, tPend, recPend, cartao });
     renderFluxoDia(k);
     // ---- blocos de números (clicáveis: levam para a aba com os detalhes)
     const vr = (() => { const cal = mesAtual(); const m = DATA.meses.includes(cal) ? cal : k; return vrSaldoIni(m) + vrMes(m) - vrGasto(m); })();
@@ -960,6 +961,65 @@
     $("ovAlertas").innerHTML = `<div class="row-between"><h2>Atenção</h2><span class="muted small">${al.length ? al.length + " ponto(s)" : "tudo em ordem"}</span></div>` +
       (al.length ? `<div class="alertas">${al.map(([nv, t, go]) => `<button type="button" class="al ${nv}" data-go="${go}">${t}<span>›</span></button>`).join("")}</div>` : `<p class="icon-ok">Nenhum alerta para ${lab(k)}.</p>`);
     $("ovAlertas").querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { const [t, id] = b.dataset.go.split("|"); if (/⚡/.test(b.textContent)) { vaiPara(t, id); setTimeout(() => abrirConta("Luz / Energia", "Conta", k), 450); } else vaiPara(t, id); }));
+  }
+
+  function renderOvPainel(k, ctx) {
+    const el = $("ovPainel"); if (!el) return;
+    const { sobra, r, da, tPend, recPend, cartao } = ctx;
+    // 1. Dicas financeiras dinâmicas
+    const dicas = [];
+    if (da.conta && da.conta.livre - da.conta.plano > 20) {
+      dicas.push(["ok", `Você tem <b>${R(da.conta.livre)}</b> livres na conta, mas seu teto de gastos do plano é <b>${R(da.conta.plano)}</b>. Segure os gastos no teto para turbinar a reserva.`]);
+    }
+    if (r.d13 > 0.005) {
+      dicas.push(["ok", `Este mês conta com <b>${R(r.d13)}</b> de 13º salário, elevando a sobra real projetada para <b>${R(sobra)}</b>.`]);
+    }
+    if (tPend > 0.005) {
+      dicas.push(["warn", `Ainda faltam <b>${R(tPend)}</b> em contas a pagar neste mês. Mantenha esse valor reservado na conta corrente.`]);
+    }
+    if (recPend > 0.005) {
+      dicas.push(["info", `Há <b>${R(recPend)}</b> a receber de terceiros neste mês — acompanhe os reembolsos na aba Rendimentos.`]);
+    }
+    if (cartao > 0.005) {
+      dicas.push(["info", `Limite seguro para compras parceladas no cartão agora: <b>${R(cartao)}</b> (compromete o orçamento do próximo mês).`]);
+    }
+    if (!dicas.length) dicas.push(["ok", "Orçamento equilibrado: todas as contas cabem nas entradas e o teto está sob controle."]);
+
+    // 2. Projeção de ganhos futuros (próximos 3 meses)
+    const futMeses = [1, 2, 3].map((n) => addM(k, n)).filter((m) => DATA.meses.includes(m));
+    const futHtml = futMeses.map((m) => {
+      const rm = rendimentos(m), pm = DATA.plano[m] || {}, j = idx(m), sb = j >= 0 ? (DATA.proj.sobra[j] || 0) : 0;
+      const extraTag = rm.d13 ? "+ 13º" : rm.fer ? "+ Férias" : rm.dinheiro > rm.sal + 1 ? "+ Extras" : "Salário base";
+      return `<div class="ov-fut-c"><span class="m">${lab(m)}</span><span class="v">${R0(rm.dinheiro)}</span><span class="s">${extraTag} · sobra ${R0(sb)}</span></div>`;
+    }).join("");
+
+    // 3. Linha do tempo: marcos de estabilização e fim das dívidas
+    const marcos = [];
+    const proxFimParc = DATA.meses.filter((m) => m >= k).find((m) => DATA.dividas.some((d) => d.fim === m && d.custo > 0.005));
+    if (proxFimParc) {
+      const itensFim = DATA.dividas.filter((d) => d.fim === proxFimParc && d.custo > 0.005);
+      const lib = itensFim.reduce((s, d) => s + d.custo, 0);
+      marcos.push(["🎯 Próximo alívio nas parcelas", `${lab(proxFimParc)} · libera ${R0(lib)}/mês`, itensFim.map((d) => esc(d.desc)).slice(0, 2).join(", ")]);
+    }
+    const ultParc = DATA.dividas.filter((d) => d.fim && d.fim >= k && d.custo > 0.005).map((d) => d.fim).sort().pop();
+    if (ultParc) {
+      marcos.push(["🏁 Fim das dívidas parceladas atuais", labL(ultParc), "Última parcela cadastrada se encerra neste mês"]);
+    }
+    const meta6m = (custoEss() || 0) * 6;
+    const mesEstab = DATA.meses.filter((m) => m >= k && DATA.plano[m]).find((m) => (DATA.plano[m].reservaAc || 0) >= meta6m && meta6m > 0);
+    if (mesEstab) {
+      marcos.push(["🛡️ Estabilização (6 meses de reserva)", labL(mesEstab), `Reserva acumulada atinge ${R0(DATA.plano[mesEstab].reservaAc)}`]);
+    } else {
+      const mPos = DATA.meses.filter((m) => m >= k && DATA.plano[m]).find((m) => (DATA.plano[m].reservaAc || 0) > 0);
+      if (mPos) marcos.push(["📈 Consolidação da reserva", labL(mPos), `Reserva prevista chega a ${R0(DATA.plano[mPos].reservaAc)}`]);
+    }
+    if (!marcos.length) marcos.push(["✅ Situação estabilizada", labL(k), "Sem dívidas pendentes críticas no horizonte"]);
+
+    el.innerHTML = `<div class="ov-painel">
+      <div class="ov-box"><h3>💡 Dicas e leitura rápida</h3><ul class="ov-list">${dicas.slice(0, 4).map(([c, t]) => `<li class="${c}">${t}</li>`).join("")}</ul></div>
+      <div class="ov-box"><h3>🚀 Projeção de ganhos futuros</h3><p class="muted small" style="margin:0 0 6px">Entradas líquidas previstas (salário, 13º, férias e extras):</p><div class="ov-fut-grid">${futHtml || '<span class="muted small">Sem meses futuros na projeção</span>'}</div></div>
+      <div class="ov-box"><h3>🗺️ Linha do tempo e marcos</h3><div class="ov-tl">${marcos.map(([t, dt, sub]) => `<div class="ov-tl-i"><div><b>${t}</b><span>${sub}</span></div><span class="tag good">${dt}</span></div>`).join("")}</div></div>
+    </div>`;
   }
 
   // ================= FLUXO DIÁRIO DO MÊS =================
