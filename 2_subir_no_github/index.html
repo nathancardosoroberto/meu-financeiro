@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/><meta content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'" http-equiv="Content-Security-Policy"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="noindex,nofollow" name="robots"/>
+<meta content="no-referrer" name="referrer"/>
+<title>Controle Financeiro</title>
+<link href="img/marca.png" rel="icon"/>
+
+
+<script src="tema.js"></script>
+<link href="style.css?v=51" rel="stylesheet"/>
+</head>
+<body class="travado">
+<div aria-hidden="true" class="bg-fx"><i></i><i></i><i></i></div>
+<header class="top">
+<div class="brand">
+<span class="marca-wrap"><img alt="" class="marca" height="46" src="img/marca.png" width="46"/></span>
+<div>
+<h1>Controle Financeiro</h1>
+<p class="muted small" id="status">Carregando planilha…</p>
+</div>
+</div>
+<div class="top-spark" hidden="" id="topSpark"></div>
+<div class="actions">
+<select aria-label="Tema" id="tema">
+<option value="auto">🌓 Automático</option>
+<option value="light">☀️ Claro</option>
+<option value="dark">🌙 Escuro</option>
+</select>
+<a class="btn ghost" hidden="" id="abrir" rel="noopener" target="_blank">Abrir planilha</a>
+<button class="btn" id="reload">↻ Atualizar</button>
+<button class="btn ghost" id="sair" title="Bloquear e pedir a senha de novo">Sair 🔒</button>
+</div>
+</header>
+<div class="stick" id="stick"><nav class="tabs" role="tablist"><button class="on" data-tab="geral" role="tab">Resumo</button><button data-tab="obj" role="tab">Objetivos</button><button data-tab="contas" role="tab">Contas do mês</button><button data-tab="parc" role="tab">Parcelas</button><button data-tab="gastos" role="tab">Gastos</button><button data-tab="ferias" role="tab">Férias</button><button data-tab="fgts" role="tab">Emergência</button></nav><section aria-label="Filtros" class="filters" id="filtros">
+<div class="f keep"><label for="fMes">Mês</label><select id="fMes"></select></div>
+<div class="ftoggle keep"><button aria-expanded="true" class="btn ghost" id="fToggle" type="button">Filtros</button><span class="muted small" id="fAtivos"></span></div>
+<div class="f"><label for="fDe">Gráficos de</label><select id="fDe"></select></div>
+<div class="f"><label for="fAte">até</label><select id="fAte"></select></div>
+<div class="f"><label for="fCartao">Cartão / forma</label><select id="fCartao"></select></div>
+<div class="f"><label for="fDivida">Dívidas</label>
+<select id="fDivida"><option value="ativas">Ativas no mês</option><option value="3m">Terminam em até 3 meses</option><option value="todas">Todas</option></select></div>
+<div class="f"><label for="fReemb">Reembolso</label>
+<select id="fReemb"><option value="">Todos</option><option value="com">Com reembolso</option><option value="sem">Sem reembolso</option></select></div>
+<div class="f wide"><label for="fItem">Item (conta ou dívida)</label><select id="fItem"></select></div>
+<div class="f"><label for="fUnid">Valores</label>
+<select id="fUnid"><option value="rs">R$</option><option value="pct">% das entradas do mês</option></select></div>
+</section><button class="stick-hide" id="stickHide" type="button">▲ Ocultar abas e filtros</button></div>
+<button class="stick-show" id="stickShow" type="button">☰ Menu</button>
+<div class="sim-banner" hidden="" id="simBanner"></div>
+<main>
+<div class="tab" id="tab-geral">
+<section class="card vg" id="vgIA"></section><section class="card vg" id="vgHoje"></section>
+<section class="card vg" hidden="" id="vgAtencao"></section>
+<section class="vg vg-solto" id="vgMeses"></section><section class="card vg" id="vgMinimo"><div class="vg-h"><h2>Contas, mínimo e dinheiro livre de cada mês</h2><span class="vg-dt">só a minha parte</span></div><p class="vg-frase" id="minTxt"></p><div class="min-meses" id="minMeses"></div><div class="tblwrap"><table class="tbl" id="tMinimo"></table></div><details class="min-ess"><summary>Ver cada conta essencial</summary><div class="tblwrap"><table class="tbl" id="tMinEss"></table></div></details></section>
+<section class="card vg" id="vgAlivio"><div class="vg-h"><h2>Quando chego lá</h2><a class="vg-link" href="#" id="vgVerObj">ver objetivos completos</a></div><p class="vg-frase" id="vgAliT"></p><div class="vg-ali"><div class="chart"><canvas id="cAlivio"></canvas></div><ul class="vg-objs" id="vgObjs"></ul></div></section>
+<details class="vg-mais" id="vgMais"><summary>Ver mais gráficos</summary>
+<section class="ov-grid">
+<div class="card ov-c span2"><div class="row-between"><h2>Entradas x saídas</h2><span class="muted small">por mês</span></div><div class="chart"><canvas id="ovFluxo"></canvas></div></div>
+<div class="card ov-c"><div class="row-between"><h2>Contas do mês</h2><span class="muted small" id="ovContasT"></span></div><div class="chart donut"><canvas id="ovContas"></canvas></div></div>
+<div class="card ov-c"><div class="row-between"><h2>Rendimentos</h2><span class="muted small">por tipo</span></div><div class="chart"><canvas id="ovRend"></canvas></div></div>
+<div class="card ov-c"><div class="row-between"><h2>Para onde vai o dinheiro</h2><span class="muted small" id="ovCatT"></span></div><div class="chart donut"><canvas id="ovCat"></canvas></div></div>
+<div class="card ov-c"><div class="row-between"><h2>Conta + reserva</h2><span class="muted small">se respeitar o limite</span></div><div class="chart"><canvas id="ovRes"></canvas></div></div>
+<div class="card ov-c"><div class="row-between"><h2>A receber de terceiros</h2><span class="muted small" id="ovRecT"></span></div><div class="chart"><canvas id="ovRec"></canvas></div></div>
+<div class="card ov-c span2"><div class="row-between"><h2>Parcelas acabando</h2><span class="muted small">minha parte por mês</span></div><div class="chart"><canvas id="ovLibera"></canvas></div></div>
+</section>
+</details>
+</div>
+<div class="tab" hidden="" id="tab-obj"><section class="card vg"><div class="vg-h"><h2>Plano reduzido até chegar na meta</h2><span class="vg-dt" id="divNormal"></span></div><p class="vg-frase" id="planoTxt"></p><div class="tblwrap"><table class="tbl" id="tPlano"></table></div></section><section class="card vg"><div class="vg-h"><h2>Meus objetivos</h2><span class="vg-dt">datas calculadas com o que está lançado hoje</span></div><div class="ob-grid" id="objCards"></div><div class="tblwrap ob-mais"><table class="tbl" id="objOutros"></table></div></section><section class="card vg"><div class="vg-h"><h2>O que manter até chegar lá</h2><span class="vg-dt">a regra de cada fase, com valores por mês</span></div><ol class="fases" id="objFases"></ol></section>
+<section class="card vg"><div class="vg-h"><h2>Essenciais, comida e parcelas: caminho até a meta</h2><span class="vg-dt">só a minha parte, sem assinaturas</span></div><p class="vg-frase" id="objFrase"></p><div class="chart tall"><canvas id="cObjFix"></canvas></div></section>
+<section class="card vg"><div class="vg-h"><h2>Como chegar antes</h2></div><ul class="ob-antes" id="objAntes"></ul></section>
+<section class="card"><h2 id="objFicaT"></h2><div class="tblwrap"><table class="tbl" id="tFica"></table></div><p class="muted small" id="ficaNota"></p></section><section class="card"><div class="row-between"><h2>Quando vou aliviar</h2><span class="muted small">o que acaba e quanto libera por mês</span></div><div class="tblwrap"><table class="tbl" id="tAlivio"></table></div></section>
+<details class="vg-mais"><summary>Ver reserva e projeções</summary><section class="card" id="cardMetas">
+<h2>Reserva de emergência: quando chego</h2>
+<p class="muted small">A reserva enche as metas na ordem de prioridade. Cadastre e edite na aba Metas e Cortes da planilha.</p>
+<div id="metas"></div>
+<div class="chart tall" style="margin-top:12px"><canvas id="cMetas"></canvas></div>
+<p class="muted small" id="rendNota"></p>
+</section>
+<section class="card" id="saude"></section>
+<section class="grid2"><div class="card" id="cardReserva"><h2>Conta + reserva</h2><div class="chart"><canvas id="cReserva"></canvas></div></div><div class="card"><h2>Aporte na reserva x meta</h2><div class="chart"><canvas id="cAporte"></canvas></div></div></section>
+<section class="grid2"><div class="card"><h2>Sobra do mês (antes das compras novas)</h2><div class="chart"><canvas id="cSobra"></canvas></div></div><div class="card" id="cardRenda"><h2>Para onde vai o dinheiro</h2><p class="muted small">Valor cheio que sai da conta. Os reembolsos entram como entrada.</p><div class="chart"><canvas id="cRenda"></canvas></div></div></section>
+</details></div>
+<div class="tab" hidden="" id="tab-contas"><section class="card" id="cardContas">
+<div class="row-between"><h2>O que tenho para pagar em <span class="mesSel"></span></h2><p class="muted small" id="cResumo"></p></div>
+<div id="cBody"></div>
+</section>
+<section class="card" id="cardReceber">
+<div class="row-between"><h2>O que têm para me pagar em <span class="mesSel"></span></h2><div class="cabe-in"><label class="muted small cabe-in">Pessoa <select id="recPessoa"></select></label><button class="btn sm" id="extBtn" type="button">📄 Extrato para enviar</button></div></div>
+<div class="extrato" hidden="" id="extrato"></div>
+<p class="muted small" id="rResumo"></p>
+<div class="tblwrap"><table class="tbl" id="tReceber"></table></div>
+<h3 class="h3" hidden="">Recebido x pendente</h3>
+<div class="tblwrap" hidden=""><table class="tbl" id="tRecebido"></table></div>
+<p id="recAviso"></p>
+<h3 class="h3">Dívidas parceladas comigo: quanto já pagaram e quanto falta</h3>
+<div class="tblwrap"><table class="tbl" id="tDevPessoa"></table></div>
+<p class="muted small">Parcelas de antes de out/26 (início da planilha) contam como pagas. Contas fixas sem fim (aluguel, internet…) ficam só na tabela do mês acima.</p>
+</section>
+<section class="card fd" id="fluxoDia">
+<div class="row-between"><h2>Dia a dia da conta em <span class="mesSel"></span></h2><span class="muted small">quando cai cada entrada, quando vence cada conta e como fica o saldo</span></div>
+<div class="fd-info" id="fdInfo"></div>
+<div class="chart fd-chart"><canvas id="cFluxoDia"></canvas></div>
+<p id="fdAviso"></p>
+<h3 class="h3">Próximos movimentos</h3>
+<div class="fd-lista" id="fdLista"></div>
+</section>
+<details class="vg-mais"><summary>Ver renda, minha parte, contas fixas e faturas</summary><section class="card" id="rendCard"><div class="row-between"><h2>Meus rendimentos — <span id="rendTit"></span></h2><span class="muted small">quanto eu ganho por mês, líquido</span></div>
+<div class="kpis" id="rendKpis"></div>
+<div id="rendDatas"></div>
+<div class="chart"><canvas id="cRend"></canvas></div>
+<div class="tblwrap"><table class="tbl" id="tRend"></table></div>
+<p class="muted small">Salário = salário líquido do mês (com reajustes; no mês depois das férias ele vem menor, porque parte foi adiantada nas férias). Abono, retroativos e outras rendas vêm da aba Rendas Extras; 13º e férias da aba 13º e Férias. Reembolsos de terceiros ficam no quadro "A receber" abaixo.</p></section>
+<div class="card"><h2>Só a minha parte em <span class="mesSel"></span></h2><p class="muted small">Só o que é meu (aluguel, condomínio, luz e o resto, sem a parte dos outros) comparado com os meus rendimentos.</p><div id="minhaBody"></div></div>
+<section class="card">
+<div class="row-between"><h2>Contas fixas do mês</h2><p class="muted small" id="fResumo"></p></div>
+<div class="tblwrap"><table class="tbl" id="tFixos"></table></div>
+</section>
+<section class="grid2"><div class="card" id="cardFaturas"><h2>Faturas por cartão</h2><div class="chart"><canvas id="cFaturas"></canvas></div></div><div class="card"><h2>Limite do Inter a configurar x fatura</h2><div class="chart"><canvas id="cLimite"></canvas></div></div></section>
+<section class="card">
+<h2>Previsto x realizado</h2>
+<p class="muted small">Faturas: o que a planilha previa antes x o valor atual (ou o real, depois de fechada).</p>
+<div class="tblwrap"><table class="tbl" id="tPrevFat"></table></div>
+<p class="muted small" style="margin-top:14px">Gastos do dia a dia: planejado x lançado, por mês das compras.</p>
+<div class="tblwrap"><table class="tbl" id="tPrevGasto"></table></div>
+</section>
+</details></div>
+<div class="tab" hidden="" id="tab-parc"><section class="card" id="cardLibera">
+<div class="row-between"><h2>Quando cada parcela acaba</h2><span class="muted small">minha parte das parcelas, mês a mês</span></div>
+<div class="chart"><canvas id="cLibera"></canvas></div>
+<div class="tblwrap" hidden=""><table class="tbl" id="tLibera"></table></div>
+</section>
+<section class="card" hidden="" id="itemCard">
+<div class="row-between"><h2 id="itemTitulo">Item</h2><p class="muted small" id="itemInfo"></p></div>
+<div class="kpis" id="itemKpis"></div>
+<div class="chart"><canvas id="cItem"></canvas></div>
+</section>
+<section class="card" id="cardParc">
+<div class="row-between"><h2>Todas as minhas parcelas</h2><p class="muted small" id="dResumo"></p></div>
+<div class="chart tall"><canvas id="cDividas"></canvas></div>
+<div class="tblwrap"><table class="tbl" id="tDividas"></table></div>
+</section>
+</div>
+<div class="tab" hidden="" id="tab-gastos"><section class="hero card" id="heroCard">
+<div class="hero-main">
+<p class="eyebrow">Ainda posso gastar em <span id="hMes"></span> <span id="hTag"></span></p>
+<p class="big" id="hRestante">—</p>
+<div aria-label="Uso do teto" class="bar" role="progressbar"><span id="hBar"></span></div>
+<p class="muted" id="hResumo"></p>
+</div>
+</section>
+<section class="card" id="cabeCard">
+<div class="row-between"><h2>Quanto cabe numa compra</h2>
+<label class="muted small cabe-in">Valor da compra <input id="cabeValor" min="0" placeholder="ex.: 600" step="0.01" type="number"/></label></div>
+<p class="muted small" id="cabeInfo"></p>
+<div class="tblwrap"><table class="tbl" id="cabeTbl"></table></div>
+<div class="tblwrap"><table class="tbl" id="cabeMeses"></table></div>
+</section>
+<section class="grid2"><div class="card" id="cardLim"><div class="row-between"><h2>Limites por categoria</h2><span class="muted small" id="limResumo"></span></div><div id="limites"></div><p class="muted small">É o limite do mês dividido entre as categorias, na proporção da aba Metas e Cortes. Gasto = compras do mês (sem VR, já sem reembolsos).</p></div><div class="card"><div class="row-between"><h2>Ritmo do mês</h2><span class="muted small">gasto por dia x ritmo ideal</span></div><div class="chart"><canvas id="cRitmo"></canvas></div><p id="ritmoTxt"></p></div></section>
+<section class="card vr" hidden="" id="vrCard"><div class="row-between"><h2>Flash (VR) — <span id="vrTit"></span></h2><span class="muted small">quanto posso usar</span></div><div id="vrBody"></div></section>
+<section class="card" id="cardAss">
+<div class="row-between"><h2>Assinaturas</h2><span class="muted small" id="assResumo"></span></div>
+<p class="muted small">Toque em "Manter?" para tirar uma assinatura da conta e ver quanto economizaria. É só uma prévia: a planilha não muda.</p>
+<div id="assEco"></div>
+<div class="tblwrap"><table class="tbl" id="tAss"></table></div>
+<p id="assAviso"></p>
+</section>
+<section class="card">
+<div class="row-between"><h2>O que comprei em <span class="mesSel"></span></h2><p class="muted small" id="lResumo"></p></div>
+<div class="tblwrap"><table class="tbl" id="tLanc"></table></div>
+</section>
+<details class="vg-mais"><summary>Ver análises de gastos</summary><section class="card">
+<div class="row-between"><h2>Onde mais gasto (últimos 3 meses)</h2><span class="muted small" id="recResumo"></span></div>
+<div class="tblwrap"><table class="tbl" id="tRec"></table></div>
+<p id="recAviso2"></p>
+</section>
+<section class="card" id="catCard">
+<h2>Meu custo por categoria</h2><p class="muted small" id="catNota"></p>
+<div class="chart tall"><canvas id="cCat"></canvas></div>
+</section>
+<section class="card"><h2>Quanto posso gastar por mês</h2><p class="muted small">Débito, Pix e cartão somados. O Flash aparece à parte.</p><div class="chart"><canvas id="cGastar"></canvas></div></section>
+<section class="kpis" id="kpis"></section>
+<section class="grid2"><div class="card"><h2>Reserva de emergência</h2><div id="reserva"></div></div><div class="card"><h2>Estimativa do mês</h2><div class="tblwrap"><table class="tbl est" id="tEstimativa"></table></div></div></section>
+</details></div>
+<div class="tab" hidden="" id="tab-sim">
+<section class="card">
+<h2>O que você quer simular?</h2>
+<p class="muted small">Teste uma compra ou dívida antes de fazer. Nada muda na planilha: a simulação fica só neste navegador e aparece como prévia (🧪) nos outros quadros. Compra no cartão usa o limite do mês seguinte, quando a fatura chega.</p>
+<div id="sItens"></div>
+<div class="sim-add">
+<button class="btn" data-add="compra" type="button">+ Compra (cartão, Pix ou débito)</button>
+<button class="btn" data-add="div" type="button">+ Nova dívida</button>
+<button class="btn ghost" id="sLimpar" type="button">Limpar tudo</button>
+</div>
+<div class="f sim-modo"><label for="sModo">De onde sai o dinheiro?</label>
+<select id="sModo"><option value="orc">Do limite do mês</option><option value="res">Da reserva</option></select></div>
+</section>
+<div hidden="" id="sRes">
+<section class="kpis" id="sKpis"></section>
+<section class="card"><h2>Como fica o planejamento</h2><p id="sAviso"></p></section>
+<section class="grid2">
+<div class="card"><h2>Dinheiro livre de cada mês</h2><p class="muted small">O que era livre se divide entre a nova parcela, o que dá para gastar e o que vai para a reserva.</p><div class="chart"><canvas id="cSimLivre"></canvas></div></div>
+<div class="card"><h2>Reserva acumulada</h2><p class="muted small">Com e sem a simulação.</p><div class="chart"><canvas id="cSimRes"></canvas></div></div>
+</section>
+<section class="card"><h2>Mês a mês</h2><p class="muted small">Valor cinza = como está hoje · em negrito = com a simulação.</p><div class="tblwrap"><table class="tbl" id="tSim"></table></div></section>
+</div>
+</div><div class="tab" hidden="" id="tab-ferias"><div id="ferLista"></div><section class="card vg" id="ferConf"></section></div><div class="tab" hidden="" id="tab-fgts"><div id="fgtsBox"></div></div>
+</main>
+<footer class="muted small"><img alt="" height="18" src="img/marca.png" width="18"/> Controle Financeiro · os dados vêm da planilha. Salário no 5º dia útil (sábado conta; se cair no sábado, o pagamento vem na sexta antes).</footer>
+<script src="carregar.js"></script>
+</body>
+</html>
